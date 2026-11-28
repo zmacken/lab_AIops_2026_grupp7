@@ -1,5 +1,6 @@
 from fastapi import FastAPI                                  
-from backend.data_models import Prompt, RagResponse, Source  
+from backend.data_models import Prompt, RagResponse
+from backend.rag import rag_agent
 
 app = FastAPI()
 
@@ -11,13 +12,5 @@ async def health():
 # 4.Second endpoint, 
 @app.post("/chat")
 async def chat(query: Prompt) -> RagResponse:
-
-    return RagResponse(
-        answer=f"(Testsvar - boten är ej kopplad ännu. Frågan var: {query.prompt})",
-        sources=[
-            Source(
-                title="Hemberedskap – preppa för en vecka",
-                url="https://www.mcf.se/sv/rad-till-privatpersoner/hemberedskap---preppa-for-en-vecka/",
-            )
-        ],
-    )
+    result = await rag_agent.run(query.prompt)
+    return result.output 
