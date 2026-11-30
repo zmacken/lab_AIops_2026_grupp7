@@ -1,33 +1,40 @@
 from pydantic_ai import Agent
+
 from backend.data_models import RagResponse
-from backend.constants import VECTOR_DATABASE_PATH
-import lancedb
+from backend.markdown_embedder import search_similar_chunks
 from backend.model import nvidia_model
 
-vector_db = lancedb.connect(uri=VECTOR_DATABASE_PATH)
+# How many chunks the search returns to the agent per tool call
+TOP_K = 5
+
+# The agent's instructions, kept in one constant so it is easy to version later
+INSTRUCTIONS = (
+    "Du är en assistent som hjälper privatpersoner med frågor om krisberedskap "
+    "och civilt försvar, utifrån Myndigheten för civilt försvars (MCF) råd på mcf.se. "
+    "Använd alltid verktyget retrieve_chunks innan du svarar. "
+    "Svara bara utifrån texterna som verktyget returnerar och hitta aldrig på fakta. "
+    "Om svaret inte finns i texterna, säg att du inte vet och hänvisa till mcf.se. "
+    "Svara kort och tydligt, på samma språk som frågan. "
+    "Fyll i sources med titel och URL för de texter du faktiskt använde i svaret, "
+    "och ta bara med varje URL en gång."
+)
 
 rag_agent = Agent(
     model=nvidia_model(),
     retries=2,
-    instructions=(
-        # TODO: Lägg till instruktioner för agenten här
-    ),
+    instructions=INSTRUCTIONS,
     output_type=RagResponse,
 )
 
+
 @rag_agent.tool_plain
-def retrieve_top_document(query: str) -> str:
-    """
-    vector search to match closest document to the query
-    """
-    results = vector_db["mcf_chunks"].search(query=query).to_list() #byt från articles till rätt name på tabellen som innehåller dina dokument
+def retrieve_chunks(query: str) -> str:
+    """Search MCF's advice for the texts most relevant to the query.
+    Returns title, URL and content for each match."""
+    hits = search_similar_chunks(query, limit=TOP_K)
 
-    return f"""
-    
-    Filename: {results[0]["filename"]},
-    
-    Filepath: {results[0]["filepath"]},
-
-    Content: {results[0]["content"]}
-    
-    """
+    # Format each hit so the model sees the source (title + url) next to the text
+    return "\n\n---\n\n".join(
+        f"Titel: {hit['title']}\nURL: {hit['url']}\nInnehåll:\n{hit['content']}"
+        for hit in hits
+    )
