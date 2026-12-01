@@ -15,5 +15,5 @@ async def health():
 @app.post("/chat")
 async def chat(query: Prompt) -> RagResponse:
     with system_prompt.get(label="production") as resolved:
-        result = await rag_agent.run(query.prompt)
+        result = await rag_agent.run(query.prompt, deps=resolved.value)
     return result.output 
