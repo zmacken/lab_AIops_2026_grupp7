@@ -1,6 +1,7 @@
 import time # pausing between the files to avoid overloading the system
 from pathlib import Path
 import lancedb
+import logfire  # configured in backend/__init__.py
 
 # Importing constants and functions from other modules
 from backend.constants import DATA_PATH, TABLE_NAME, VECTOR_DATABASE_PATH
@@ -27,8 +28,9 @@ def ingest_docs_to_vector_db(table):
 
         # Deletes any existing entries for the document in the table and adds the new chunks
         # Avoids duplicates
-        table.delete(f"doc_id = '{doc_id}'")
-        table.add(chunks)
+        with logfire.span("ingest {file}", file=file.name, chunks=len(chunks)):
+            table.delete(f"doc_id = '{doc_id}'")
+            table.add(chunks)
 
         print(f"{file.name}: {len(chunks)} chunks, {table.count_rows()} rows in table")
         time.sleep(1)

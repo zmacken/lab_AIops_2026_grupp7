@@ -1,4 +1,5 @@
-from pydantic_ai import Agent
+import logfire
+from pydantic_ai import Agent, RunContext
 
 from backend.data_models import RagResponse
 from backend.markdown_embedder import search_similar_chunks
@@ -19,19 +20,38 @@ INSTRUCTIONS = (
     "och ta bara med varje URL en gång."
 )
 
+# INSTRUCTIONS above is the fallback, used if the prompt can't be fetched
+# (e.g. no LOGFIRE_API_KEY or no version published yet).
+system_prompt = logfire.var(
+    name="prompt__mcf_rag_agent", type=str, default=INSTRUCTIONS
+)
+
 rag_agent = Agent(
     model=nvidia_model(),
     retries=2,
-    instructions=INSTRUCTIONS,
+    deps_type=str,  # the prompt text is passed in on every run (see api.py)
     output_type=RagResponse,
 )
+
+
+@rag_agent.instructions
+def instructions(ctx: RunContext[str]) -> str:
+    """Use the prompt version that api.py fetched from Logfire."""
+    return ctx.deps
+# --- end prompt versioning ---
 
 
 @rag_agent.tool_plain
 def retrieve_chunks(query: str) -> str:
     """Search MCF's advice for the texts most relevant to the query.
     Returns title, URL and content for each match."""
-    hits = search_similar_chunks(query, limit=TOP_K)
+    with logfire.span("vector search", query=query) as span:
+        hits = search_similar_chunks(query, limit=TOP_K)
+        # Which chunks were found and how close they were (lower = more similar)
+        span.set_attribute(
+            "hits",
+            [f"{hit['_distance']:.3f} {hit['title']} – {hit['heading']}" for hit in hits],
+        )
 
     # Format each hit so the model sees the source (title + url) next to the text
     return "\n\n---\n\n".join(
