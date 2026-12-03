@@ -24,7 +24,7 @@ def main():
             try:
                 with st.spinner("Searching MCF knowledge base..."):
                     response = requests.post(
-                        f"{BASE_URL}/rag/query",
+                        f"{BASE_URL}/chat",
                         json={"prompt": question},
                         timeout=60
                     )
