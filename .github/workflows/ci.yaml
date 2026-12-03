@@ -17,3 +17,5 @@ jobs:
                   python-version: "3.13"
 
             - run: uv sync --all-packages
+            - name: Ruff lint
+              run: uv run ruff check .
