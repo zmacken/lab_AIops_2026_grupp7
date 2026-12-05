@@ -1,6 +1,7 @@
-import streamlit as st
-import requests
 import os
+
+import requests
+import streamlit as st
 
 BASE_URL = os.getenv("API_URL", default="http://localhost:8000")
 

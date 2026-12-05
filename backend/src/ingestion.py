@@ -1,12 +1,15 @@
-import time # pausing between the files to avoid overloading the system
+import time  # pausing between the files to avoid overloading the system
 from pathlib import Path
+
 import lancedb
 import logfire  # configured in backend/__init__.py
 
 # Importing constants and functions from other modules
 from backend.constants import DATA_PATH, TABLE_NAME, VECTOR_DATABASE_PATH
+
 # Importing functions for chunking and searching markdown files
 from backend.markdown_embedder import Chunk, file_to_chunks
+
 
 # Setting up the vector database and ingesting documents into it
 def setup_vector_db(path):

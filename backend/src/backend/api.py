@@ -1,5 +1,6 @@
 import logfire
-from fastapi import FastAPI                                  
+from fastapi import FastAPI
+
 from backend.data_models import Prompt, RagResponse
 from backend.rag import rag_agent, system_prompt
 

@@ -49,7 +49,7 @@ def clean_markdown(text: str) -> str:
     lines = []
     skip_toc = False
     for line in text.splitlines():
-        if line.startswith("[Till innehåll på sidan]") or line.startswith("[Lyssna]("):
+        if line.startswith(("[Till innehåll på sidan]", "[Lyssna](")):
             continue
         if line.strip() == "Visa större bild":
             continue
