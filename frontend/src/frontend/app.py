@@ -5,29 +5,22 @@ import streamlit as st
 
 BASE_URL = os.getenv("API_URL", default="http://localhost:8000")
 
+
 def main():
-    st.set_page_config(
-        page_title="MCF Assistant",
-        page_icon="🛡️"
-    )
+    st.set_page_config(page_title="MCF Assistant", page_icon="🛡️")
 
     st.title("MCF Assistant")
 
-    st.write(
-        "Ask questions about civil defence "
-        "and emergency preparedness in Sweden"
-    )
+    st.write("Ask questions about civil defence and emergency preparedness in Sweden")
 
     question = st.text_input("Write your question:")
-    
+
     if st.button("Send"):
         if question.strip():
             try:
                 with st.spinner("Searching MCF knowledge base..."):
                     response = requests.post(
-                        f"{BASE_URL}/chat",
-                        json={"prompt": question},
-                        timeout=60
+                        f"{BASE_URL}/chat", json={"prompt": question}, timeout=60
                     )
 
                     response.raise_for_status()

@@ -19,6 +19,7 @@ MIN_CHARS = 80
 # URLs to skip when ingesting markdown files
 SKIP_URLS = {"https://www.mcf.se/sv/rad-till-privatpersoner/"}
 
+
 # Defining the schema for the chunks that will be stored in the vector database
 class Chunk(LanceModel):
     doc_id: str
@@ -27,6 +28,7 @@ class Chunk(LanceModel):
     heading: str
     content: str = embedding_model.SourceField()
     embedding: Vector(embedding_model.ndims()) = embedding_model.VectorField()
+
 
 # Function to read the title and url at the top of the file
 def parse_markdown(text: str) -> tuple[dict, str]:
@@ -39,6 +41,7 @@ def parse_markdown(text: str) -> tuple[dict, str]:
             meta[key.strip()] = value.strip()
         text = text[match.end() :]
     return meta, text
+
 
 # Function to clean the markdown text by removing boilerplate content
 def clean_markdown(text: str) -> str:
@@ -71,6 +74,7 @@ def clean_markdown(text: str) -> str:
     text = re.sub(r"\n{3,}", "\n\n", text)  # at most one blank line in a row
     return text.strip()
 
+
 # Function to split long sections of text into smaller parts
 def split_long_section(text: str, max_chars: int = MAX_CHARS) -> list[str]:
     """Split a long section at paragraphs (blank lines) so no sentence is cut.
@@ -88,6 +92,7 @@ def split_long_section(text: str, max_chars: int = MAX_CHARS) -> list[str]:
     if current.strip():
         parts.append(current.strip())
     return parts
+
 
 # Function to split the text into chunks based on headings
 def split_into_chunks(text: str, title: str) -> list[dict]:
@@ -111,6 +116,7 @@ def split_into_chunks(text: str, title: str) -> list[dict]:
             chunks.append({"heading": heading, "content": content})
     return chunks
 
+
 # Function to read a markdown file and convert it into chunks
 def file_to_chunks(file) -> list[dict]:
     """Read a markdown file and return ready-made rows for the Chunk table."""
@@ -125,6 +131,7 @@ def file_to_chunks(file) -> list[dict]:
         {"doc_id": url, "title": title, "url": url, **chunk}
         for chunk in split_into_chunks(clean_markdown(body), title)
     ]
+
 
 # Function to search for similar chunks in the vector database based on a query
 def search_similar_chunks(query: str, limit: int = 3) -> list[dict]:

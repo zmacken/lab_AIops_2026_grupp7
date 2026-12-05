@@ -19,6 +19,7 @@ def setup_vector_db(path):
 
     return vector_db
 
+
 # Ingesting documents into the vector database from markdown files
 def ingest_docs_to_vector_db(table):
     for file in sorted(DATA_PATH.glob("**/*.md")):
@@ -37,6 +38,7 @@ def ingest_docs_to_vector_db(table):
 
         print(f"{file.name}: {len(chunks)} chunks, {table.count_rows()} rows in table")
         time.sleep(1)
+
 
 # This will run the file when you use uv run python ingestion.py
 if __name__ == "__main__":
