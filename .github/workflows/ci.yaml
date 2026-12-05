@@ -25,6 +25,8 @@ jobs:
               run: uv run ruff format --check .
     evals-tests:
         runs-on: ubuntu-latest
+        env:
+          NVIDIA_API: ${{ secrets.NVIDIA_API }}
         needs: lint
         steps:
             - uses: actions/checkout@v7
