@@ -1,7 +1,7 @@
 import os
 import re
-from urllib.parse import urlparse
 from pathlib import Path
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from firecrawl import Firecrawl

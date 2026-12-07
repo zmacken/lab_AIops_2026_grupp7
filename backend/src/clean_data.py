@@ -1,4 +1,5 @@
 import re
+
 from backend.constants import DATA_PATH
 
 seen_urls = set()
