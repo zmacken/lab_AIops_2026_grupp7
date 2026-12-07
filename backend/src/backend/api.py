@@ -1,17 +1,20 @@
 import logfire
-from fastapi import FastAPI                                  
+from fastapi import FastAPI
+
 from backend.data_models import Prompt, RagResponse
 from backend.rag import rag_agent, system_prompt
 
 app = FastAPI()
 logfire.instrument_fastapi(app, excluded_urls="/test")
 
-#First endpoint, check if the server is running
+
+# First endpoint, check if the server is running
 @app.get("/test")
 async def health():
     return {"status": "ok"}
 
-# 4.Second endpoint, 
+
+# 4.Second endpoint,
 @app.post("/chat")
 async def chat(query: Prompt) -> RagResponse:
     with system_prompt.get(label="production") as resolved:

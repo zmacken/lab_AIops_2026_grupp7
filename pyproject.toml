@@ -10,3 +10,8 @@ dependencies = ["ipykernel"]
 members = [
     "backend", "frontend"
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]
