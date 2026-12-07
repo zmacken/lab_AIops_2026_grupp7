@@ -30,7 +30,7 @@ crawl_result = app.crawl(
 # Skapa mappen "data" om den inte finns
 os.makedirs("data", exist_ok=True)
 
-#Tar bort gamla markdown-filer i data-mappen innan nya skapas
+# Tar bort gamla markdown-filer i data-mappen innan nya skapas
 for old_file in Path("data").glob("*.md"):
     old_file.unlink()
 
