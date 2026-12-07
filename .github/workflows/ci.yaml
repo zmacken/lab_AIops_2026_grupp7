@@ -1,0 +1,43 @@
+name: CI Workflow
+
+on:
+    pull_request:
+        branches:
+            - development
+
+jobs:
+    lint:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+              with:
+                  python-version: "3.13"
+
+            - run: uv sync --all-packages
+
+            - name: Ruff lint
+              run: uv run ruff check .
+
+            - name: Ruff format check
+              run: uv run ruff format --check .
+    evals-tests:
+        runs-on: ubuntu-latest
+        needs: lint
+        env:
+          NVIDIA_API: ${{ secrets.NVIDIA_API }}
+          
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+              with:
+                  python-version: "3.13"
+
+            - run: uv sync --all-packages
+
+            - name: Run API tests
+              run: uv run --project backend --group dev pytest tests/test_api.py

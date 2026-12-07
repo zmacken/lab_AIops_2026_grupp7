@@ -38,6 +38,8 @@ rag_agent = Agent(
 def instructions(ctx: RunContext[str]) -> str:
     """Use the prompt version that api.py fetched from Logfire."""
     return ctx.deps
+
+
 # --- end prompt versioning ---
 
 
@@ -50,7 +52,10 @@ def retrieve_chunks(query: str) -> str:
         # Which chunks were found and how close they were (lower = more similar)
         span.set_attribute(
             "hits",
-            [f"{hit['_distance']:.3f} {hit['title']} – {hit['heading']}" for hit in hits],
+            [
+                f"{hit['_distance']:.3f} {hit['title']} – {hit['heading']}"
+                for hit in hits
+            ],
         )
 
     # Format each hit so the model sees the source (title + url) next to the text
