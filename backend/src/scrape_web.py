@@ -1,6 +1,7 @@
 import os
 import re
 from urllib.parse import urlparse
+from pathlib import Path
 
 from dotenv import load_dotenv
 from firecrawl import Firecrawl
@@ -29,13 +30,17 @@ crawl_result = app.crawl(
 # Skapa mappen "data" om den inte finns
 os.makedirs("data", exist_ok=True)
 
+#Tar bort gamla markdown-filer i data-mappen innan nya skapas
+for old_file in Path("data").glob("*.md"):
+    old_file.unlink()
+
 
 def make_filename(url: str, index: int) -> str:
     """Gör ett filnamn av URL:ens path, t.ex. '01_rad-till-privatpersoner_krisberedskap.md'."""
     path = urlparse(url).path.strip("/").replace("/", "_")
     # Ta bort tecken som inte är tillåtna i filnamn
     path = re.sub(r"[^a-zA-Z0-9_\-åäöÅÄÖ]", "", path)
-    return f"{index:02d}_{path or 'index'}.md"
+    return f"{path or 'index'}.md"
 
 
 for i, page in enumerate(crawl_result.data, start=1):
