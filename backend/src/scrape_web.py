@@ -1,7 +1,7 @@
 import os
 import re
-from urllib.parse import urlparse
 from pathlib import Path
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from firecrawl import Firecrawl
@@ -30,7 +30,7 @@ crawl_result = app.crawl(
 # Skapa mappen "data" om den inte finns
 os.makedirs("data", exist_ok=True)
 
-#Tar bort gamla markdown-filer i data-mappen innan nya skapas
+# Tar bort gamla markdown-filer i data-mappen innan nya skapas
 for old_file in Path("data").glob("*.md"):
     old_file.unlink()
 
