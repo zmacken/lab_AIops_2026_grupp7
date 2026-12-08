@@ -22,9 +22,7 @@ INSTRUCTIONS = (
 
 # INSTRUCTIONS above is the fallback, used if the prompt can't be fetched
 # (e.g. no LOGFIRE_API_KEY or no version published yet).
-system_prompt = logfire.var(
-    name="prompt__mcf_rag_agent", type=str, default=INSTRUCTIONS
-)
+system_prompt = logfire.var(name="prompt__mcf_rag_agent", type=str, default=INSTRUCTIONS)
 
 rag_agent = Agent(
     model=nvidia_model(),
@@ -52,14 +50,10 @@ def retrieve_chunks(query: str) -> str:
         # Which chunks were found and how close they were (lower = more similar)
         span.set_attribute(
             "hits",
-            [
-                f"{hit['_distance']:.3f} {hit['title']} – {hit['heading']}"
-                for hit in hits
-            ],
+            [f"{hit['_distance']:.3f} {hit['title']} – {hit['heading']}" for hit in hits],
         )
 
     # Format each hit so the model sees the source (title + url) next to the text
     return "\n\n---\n\n".join(
-        f"Titel: {hit['title']}\nURL: {hit['url']}\nInnehåll:\n{hit['content']}"
-        for hit in hits
+        f"Titel: {hit['title']}\nURL: {hit['url']}\nInnehåll:\n{hit['content']}" for hit in hits
     )
