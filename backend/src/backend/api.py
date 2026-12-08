@@ -11,7 +11,6 @@ logfire.instrument_pydantic_ai()
 logfire.instrument_fastapi(app)
 
 
-
 # First endpoint, check if the server is running
 @app.get("/test")
 async def health():
