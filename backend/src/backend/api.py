@@ -5,7 +5,11 @@ from backend.data_models import Prompt, RagResponse
 from backend.rag import rag_agent, system_prompt
 
 app = FastAPI()
-logfire.instrument_fastapi(app, excluded_urls="/test")
+
+logfire.configure()
+logfire.instrument_pydantic_ai()
+logfire.instrument_fastapi(app)
+
 
 
 # First endpoint, check if the server is running
