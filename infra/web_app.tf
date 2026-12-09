@@ -1,7 +1,7 @@
 resource "azurerm_service_plan" "asp" {
   name                = "${var.project_name}-asp"
   resource_group_name = azurerm_resource_group.rg.name
-  location            = "norwayeast"
+  location            = "swedencentral"
   os_type             = "Linux"
   sku_name            = "B1"
 }

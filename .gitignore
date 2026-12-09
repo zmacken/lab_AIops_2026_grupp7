@@ -223,5 +223,3 @@ __marimo__/
 .streamlit/secrets.toml
 
 
-backend/src/knowledge_base/
-
