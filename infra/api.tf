@@ -52,8 +52,4 @@ resource "azurerm_container_app" "api" {
       latest_revision = true
     }
   }
-
-  lifecycle {
-    ignore_changes = [template[0].container[0].image]
-  }
 }

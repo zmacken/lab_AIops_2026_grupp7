@@ -9,7 +9,7 @@ services:
     
     env_file:
       - .env
-    image: mcf-backend:v1
+    image: ${ACR_LOGIN_SERVER:-mcf}/backend:${IMAGE_TAG:-latest}
 
   frontend:
     container_name: mcf-frontend
@@ -23,4 +23,4 @@ services:
     environment:
       
       - API_URL=http://backend:8000
-    image: mcf-frontend:v1
+    image: ${ACR_LOGIN_SERVER:-mcf}/frontend:${IMAGE_TAG:-latest}
