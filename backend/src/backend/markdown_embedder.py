@@ -105,9 +105,7 @@ def split_into_chunks(text: str, title: str) -> list[dict]:
         if not section:
             continue
         first_line = section.splitlines()[0]
-        heading = (
-            first_line.lstrip("#").strip() if first_line.startswith("#") else title
-        )
+        heading = first_line.lstrip("#").strip() if first_line.startswith("#") else title
 
         for part in split_long_section(section):
             if len(part) < MIN_CHARS:
