@@ -14,7 +14,7 @@
 ![Ruff](https://img.shields.io/badge/Ruff-linting-D7FF64?logo=ruff&logoColor=black)
 ![Azure](https://img.shields.io/badge/Azure-deployment-0078D4)
 
-This chatbot will answers questions about emergency and civil defence in Sweden based from https://www.mcf.se/sv/rad-till-privatpersoner/.
+This chatbot answers questions about emergency preparedness and civil defence in Sweden, based on https://www.mcf.se/sv/rad-till-privatpersoner/.
 
 ## What we have built
 - Scraping of MCF's section Råd till privatpersoner with Firecrawl: 105 pages saved as markdown, each with its title and url
@@ -24,13 +24,13 @@ This chatbot will answers questions about emergency and civil defence in Sweden 
 - Streamlit frontend where you ask questions and get answers with clickable sources
 - Logfire for tracing every question and for versioning the agent's prompt
 - Docker: backend and frontend in separate containers, started with one command
-- CI/CD with GitHub Actions: lint and tests on every pull request, Docker images built on every merge
+- CI/CD with GitHub Actions: lint, tests and a Docker test on every pull request, and deploy to Azure on every push to `main`
 
 ## VG parts
 
 - **Logfire:** every question is traced (search, LLM call, time per step), and the agent's prompt is versioned in Logfire
-- **CI/CD:** GitHub Actions runs Ruff and tests on every pull request, and builds Docker images on every merge to `development`
-- **Azure:** the app is deployed to Azure with terraform(see below)
+- **CI/CD:** GitHub Actions runs Ruff, tests and a Docker test on every pull request, and builds, pushes and deploys the app to Azure on every push to `main`
+- **Azure:** the app is deployed to Azure with Terraform (see below)
 
 ## How to use
 
@@ -57,7 +57,7 @@ Open http://localhost:8501, write a question and click **Send**.
 
 ## Streamlit
 
-Here's streamlit of how it looks. You can ask questions that are based from the MCF website and we have also added filters, to help find out specific questions in swedish.
+This is how the app looks in Streamlit. You can ask questions based on the MCF website, and use the topic buttons to get started with common questions in Swedish.
 
 ![The chatbot in Streamlit](docs/streamlit_mcf_project.png)
 
@@ -68,14 +68,18 @@ The app is deployed to Azure with **Terraform** (`infra/`): the backend runs as 
 - **Terraform** creates the infrastructure once, from your own computer
 - **GitHub Actions** builds, pushes and deploys new images on every push to `main`
 - API keys are stored as Azure secrets and become environment variables in the backend
-- GitHub logs in to Azure with a managed identity (OIDC), so no passwords are stored in GitHub
+- The backend and frontend pull their images from the registry with managed identities, and GitHub logs in to Azure with a managed identity (OIDC), so no passwords are stored in the code
 
-Deploy (add your API keys to `infra/terraform.tfvars` first):
+First deploy (add your API keys to `infra/terraform.tfvars` first):
 
 ```bash
 az login
-./deploy_infra.sh
+cd infra
+terraform init
+terraform apply
 ```
+
+Then add these secrets in GitHub (**Settings → Secrets and variables → Actions**): `REGISTRY_URL`, `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. After that, every push to `main` deploys the app automatically.
 
 Shut down (the App Service Plan costs money):
 
