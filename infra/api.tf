@@ -19,6 +19,18 @@ resource "azurerm_container_app" "api" {
   container_app_environment_id = azurerm_container_app_environment.env.id
   revision_mode                = "Single"
 
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.api.id]
+  }
+
+  registry {
+    server   = azurerm_container_registry.acr.login_server
+    identity = azurerm_user_assigned_identity.api.id
+  }
+
+  depends_on = [azurerm_role_assignment.api_acr_pull]
+
   dynamic "secret" {
     for_each = local.api_secrets
     content {
@@ -52,4 +64,16 @@ resource "azurerm_container_app" "api" {
       latest_revision = true
     }
   }
+}
+
+resource "azurerm_user_assigned_identity" "api" {
+  name                = "${var.project_name}-api-id"
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+}
+
+resource "azurerm_role_assignment" "api_acr_pull" {
+  scope                = azurerm_container_registry.acr.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.api.principal_id
 }
