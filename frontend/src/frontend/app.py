@@ -26,11 +26,13 @@ CSS = """
 </style>
 """
 
+
 def ask_backend(question: str) -> dict:
     """Skicka till FastAPI backend och returnera svaret."""
     response = requests.post(f"{BASE_URL}/chat", json={"prompt": question}, timeout=60)
     response.raise_for_status()
     return response.json()
+
 
 def show_answer(data: dict) -> None:
     """visa svaret och källorna i Streamlit."""
@@ -42,6 +44,7 @@ def show_answer(data: dict) -> None:
             title = source.get("title", "mcf.se")
             url = source.get("url", "")
             st.markdown(f"- [{title}]({url})" if url else f"- {title}")
+
 
 def main():
     st.set_page_config(page_title="Beredskapsassistenten")
@@ -57,7 +60,7 @@ def main():
         """,
         unsafe_allow_html=True,
     )
-    
+
     st.markdown(
         '<p class="disclaimer">Detta är ett studentprojekt och inte en officiell tjänst '
         "från Myndigheten för civilt försvar. Kontrollera alltid råden på "
