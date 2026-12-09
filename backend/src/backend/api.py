@@ -6,9 +6,7 @@ from backend.rag import rag_agent, system_prompt
 
 app = FastAPI()
 
-logfire.configure()
-logfire.instrument_pydantic_ai()
-logfire.instrument_fastapi(app)
+logfire.instrument_fastapi(app, excluded_urls="/test")
 
 
 # First endpoint, check if the server is running
