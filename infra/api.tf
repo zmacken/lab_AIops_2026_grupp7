@@ -2,6 +2,11 @@ resource "azurerm_container_app_environment" "env" {
   name                = "${var.project_name}-cae"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
+
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 locals {
@@ -13,11 +18,24 @@ locals {
   }
 }
 
+resource "azurerm_user_assigned_identity" "api" {
+  name                = "${var.project_name}-api-id"
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+}
+
+resource "azurerm_role_assignment" "api_acr_pull" {
+  scope                = azurerm_container_registry.acr.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.api.principal_id
+}
+
 resource "azurerm_container_app" "api" {
   name                         = "${var.project_name}-api"
   resource_group_name          = azurerm_resource_group.rg.name
   container_app_environment_id = azurerm_container_app_environment.env.id
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
 
   identity {
     type         = "UserAssigned"
@@ -28,8 +46,6 @@ resource "azurerm_container_app" "api" {
     server   = azurerm_container_registry.acr.login_server
     identity = azurerm_user_assigned_identity.api.id
   }
-
-  depends_on = [azurerm_role_assignment.api_acr_pull]
 
   dynamic "secret" {
     for_each = local.api_secrets
@@ -64,16 +80,10 @@ resource "azurerm_container_app" "api" {
       latest_revision = true
     }
   }
-}
 
-resource "azurerm_user_assigned_identity" "api" {
-  name                = "${var.project_name}-api-id"
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
-}
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
+  }
 
-resource "azurerm_role_assignment" "api_acr_pull" {
-  scope                = azurerm_container_registry.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_user_assigned_identity.api.principal_id
+  depends_on = [azurerm_role_assignment.api_acr_pull]
 }
