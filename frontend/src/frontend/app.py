@@ -21,7 +21,7 @@ CSS = """
     padding: 1.2rem 1.5rem; border-radius: 6px; margin-bottom: 1rem;
 }
 .header h1 { color: white; font-size: 1.8rem; margin: 0; }
-.header p { color: #d6dde8; margin: 0.3rem 0 0 0; }
+.header p { color: #black; margin: 0.3rem 0 0 0; }
 .disclaimer { font-size: 0.85rem; color: #555; }
 </style>
 """
