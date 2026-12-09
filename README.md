@@ -25,7 +25,6 @@ This chatbot will answers questions about emergency and civil defence in Sweden 
 - Logfire for tracing every question and for versioning the agent's prompt
 - Docker: backend and frontend in separate containers, started with one command
 - CI/CD with GitHub Actions: lint and tests on every pull request, Docker images built on every merge
-- Azure (BEHÖVS LÄGGAS TILL)
 
 ## VG parts
 
