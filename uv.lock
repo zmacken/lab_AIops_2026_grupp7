@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
@@ -318,11 +318,11 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cohere" },
-    { name = "fastapi" },
-    { name = "fastapi", extras = ["standard"] },
+    { name = "fastapi", specifier = "==0.165.0" },
+    { name = "fastapi", extras = ["standard"], specifier = "==0.165.0" },
     { name = "firecrawl-py" },
     { name = "lancedb" },
-    { name = "logfire", extras = ["fastapi", "httpx", "variables"] },
+    { name = "logfire", extras = ["fastapi", "httpx", "variables"], specifier = "==6.0.1" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "pydantic-ai" },
 ]
