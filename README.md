@@ -87,6 +87,9 @@ Shut down (the App Service Plan costs money):
 cd infra
 terraform destroy
 ```
+## LLM
+LLM has been used for some parts of code and error handling. However it hasn't been used for whole code parts. 
 
 ## The creators and members of group 7
 Hannah, Ghalia and Filippa
+
