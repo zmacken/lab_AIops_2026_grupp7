@@ -1,0 +1,70 @@
+name: CD Workflow
+
+on:
+  push:
+    branches:
+      
+main
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_LOGIN_SERVER: ${{ secrets.REGISTRY_URL }}
+  IMAGE_TAG: latest
+
+jobs:
+  push-azure-acr:
+    runs-on: ubuntu-latest
+    steps:
+      
+uses: actions/checkout@v4
+
+      
+name: Build images
+      run: |
+        touch .env
+        docker compose build backend
+        docker compose build frontend
+
+      
+name: Login to acr
+      uses: azure/docker-login@v1
+      with:
+        login-server: ${{ secrets.REGISTRY_URL }}
+        username: ${{ secrets.REGISTRY_USERNAME }}
+        password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      
+name: Tag and push images
+      run: | # BACKEND
+        docker tag $ACR_LOGIN_SERVER/backend:latest $ACR_LOGIN_SERVER/backend:${{ github.sha }}
+        docker push $ACR_LOGIN_SERVER/backend:latest
+        docker push $ACR_LOGIN_SERVER/backend:${{ github.sha }}
+
+          # FRONTEND
+          docker push $ACR_LOGIN_SERVER/frontend:latest
+
+      
+name: Log in to Azure
+      uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      
+name: Deploy backend to Container App
+      uses: azure/container-apps-deploy-action@v1
+      with:
+        acrName: ${{ secrets.REGISTRY_USERNAME }}
+        containerAppName: mcf-grupp7-api
+        resourceGroup: rg-mcf-grupp7
+        imageToDeploy: ${{ secrets.REGISTRY_URL }}/backend:${{ github.sha }}
+
+      
+name: Restart frontend
+      run: |
+        WEBAPP=$(az webapp list -g rg-mcf-grupp7 --query "[0].name" -o tsv)
+        az webapp restart -n $WEBAPP -g rg-mcf-grupp7

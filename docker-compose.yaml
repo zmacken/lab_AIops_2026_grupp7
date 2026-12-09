@@ -1,0 +1,26 @@
+services:
+  backend:
+    container_name: mcf-backend
+    build:
+      context: .
+      dockerfile: dockerfiles/backend.dockerfile
+    ports:
+      - "8000:8000"
+    
+    env_file:
+      - .env
+    image: ${ACR_LOGIN_SERVER:-mcf}/backend:${IMAGE_TAG:-latest}
+
+  frontend:
+    container_name: mcf-frontend
+    build:
+      context: .
+      dockerfile: dockerfiles/frontend.dockerfile
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    environment:
+      
+      - API_URL=http://backend:8000
+    image: ${ACR_LOGIN_SERVER:-mcf}/frontend:${IMAGE_TAG:-latest}

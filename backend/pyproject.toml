@@ -1,0 +1,32 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Hannah Zemack", email = "hannah.zemack@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic-ai",
+    "lancedb",
+    "fastapi==0.165.0",
+    "logfire[fastapi,httpx,variables]==6.0.1",
+    "cohere",
+    "firecrawl-py",
+    "pandas>=3.1.1",
+    "fastapi[standard]==0.165.0"
+]
+
+
+[project.scripts]
+backend = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
