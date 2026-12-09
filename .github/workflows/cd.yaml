@@ -54,6 +54,8 @@ jobs:
         uses: azure/container-apps-deploy-action@v1
         with:
           acrName: ${{ secrets.REGISTRY_USERNAME }}
+          acrUsername: ${{ secrets.REGISTRY_USERNAME }}
+          acrPassword: ${{ secrets.REGISTRY_PASSWORD }}
           containerAppName: mcf-grupp7-api
           resourceGroup: rg-mcf-grupp7
           imageToDeploy: ${{ secrets.REGISTRY_URL }}/backend:${{ github.sha }}
