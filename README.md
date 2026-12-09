@@ -31,7 +31,7 @@ This chatbot will answers questions about emergency and civil defence in Sweden 
 
 - **Logfire:** every question is traced (search, LLM call, time per step), and the agent's prompt is versioned in Logfire
 - **CI/CD:** GitHub Actions runs Ruff and tests on every pull request, and builds Docker images on every merge to `development`
-- **Azure:** the app is deployed to Azure (see below)
+- **Azure:** the app is deployed to Azure with terraform(see below)
 
 ## How to use
 
@@ -64,9 +64,26 @@ Here's streamlit of how it looks. You can ask questions that are based from the 
 
 ## Azure
 
+The app is deployed to Azure with **Terraform** (`infra/`): the backend runs as a Container App, the frontend as a Web App, and the images are stored in a Container Registry.
 
+- **Terraform** creates the infrastructure once, from your own computer
+- **GitHub Actions** builds, pushes and deploys new images on every push to `main`
+- API keys are stored as Azure secrets and become environment variables in the backend
+- GitHub logs in to Azure with a managed identity (OIDC), so no passwords are stored in GitHub
 
-![The chatbot on Azure](docs/azure.png)
+Deploy (add your API keys to `infra/terraform.tfvars` first):
+
+```bash
+az login
+./deploy_infra.sh
+```
+
+Shut down (the App Service Plan costs money):
+
+```bash
+cd infra
+terraform destroy
+```
 
 ## The creators and members of group 7
 Hannah, Ghalia and Filippa
