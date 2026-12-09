@@ -72,7 +72,7 @@ def main():
     # Topic Buttons
     st.markdown("**Vanliga ämnen**")
     question = None
-    for column, (topic, example) in zip(st.columns(len(TOPICS)), TOPICS.items()):
+    for column, (topic, example) in zip(st.columns(len(TOPICS)), TOPICS.items(), strict=True):
         if column.button(topic, use_container_width=True):
             question = example
 
