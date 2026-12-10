@@ -1,5 +1,7 @@
 import logfire
 from pydantic_ai import Agent, RunContext
+from pydantic_evals.evaluators import LLMJudge
+from pydantic_evals.online_capability import OnlineEvaluation
 
 from backend.data_models import RagResponse
 from backend.markdown_embedder import search_similar_chunks
@@ -24,11 +26,21 @@ INSTRUCTIONS = (
 # (e.g. no LOGFIRE_API_KEY or no version published yet).
 system_prompt = logfire.var(name="prompt__mcf_rag_agent", type=str, default=INSTRUCTIONS)
 
+judge = LLMJudge(
+    rubric=(
+        "Svaret besvarar frågan direkt, bygger på MCF:s texter "
+        "och anger minst en källa från mcf.se."
+    ),
+    model=nvidia_model(),
+    include_input=True,
+)
+
 rag_agent = Agent(
     model=nvidia_model(),
     retries=2,
     deps_type=str,  # the prompt text is passed in on every run (see api.py)
     output_type=RagResponse,
+    capabilities=[OnlineEvaluation(evaluators=[judge])],
 )
 
 

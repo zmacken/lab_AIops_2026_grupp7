@@ -15,7 +15,8 @@ dependencies = [
     "cohere",
     "firecrawl-py",
     "pandas>=3.1.1",
-    "fastapi[standard]==0.165.0"
+    "fastapi[standard]==0.165.0",
+    "pydantic-evals[logfire]",
 ]
 
 

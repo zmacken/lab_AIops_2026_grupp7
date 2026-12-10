@@ -308,6 +308,7 @@ dependencies = [
     { name = "logfire", extra = ["fastapi", "httpx", "variables"] },
     { name = "pandas" },
     { name = "pydantic-ai" },
+    { name = "pydantic-evals", extra = ["logfire"] },
 ]
 
 [package.dev-dependencies]
@@ -325,6 +326,7 @@ requires-dist = [
     { name = "logfire", extras = ["fastapi", "httpx", "variables"], specifier = "==6.0.1" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "pydantic-ai" },
+    { name = "pydantic-evals", extras = ["logfire"] },
 ]
 
 [package.metadata.requires-dev]
@@ -3053,6 +3055,11 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/04/e3/0e8615b971d0adad6240fa30eb0dd1f3ff59ca58a68530997e4173f874e4/pydantic_evals-2.74.0.tar.gz", hash = "sha256:30fd68e4676c544c58d97ec5c7a19991ae6dbe40746708ee0f1f9f9caff89d41", size = 103281, upload-time = "2026-11-25T00:00:56.099Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/39/ee5501bd5d27b286f820609515eaebe3c20dc7b875af6ac74439d03e4f62/pydantic_evals-2.74.0-py3-none-any.whl", hash = "sha256:5a1d8a585aa0ec28dade0c00188aa5c1b97e73e639328ffbc6a94f44213fa007", size = 119259, upload-time = "2026-11-25T00:00:45.657Z" },
+]
+
+[package.optional-dependencies]
+logfire = [
+    { name = "logfire" },
 ]
 
 [[package]]
